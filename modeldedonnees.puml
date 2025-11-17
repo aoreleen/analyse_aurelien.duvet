@@ -1,0 +1,360 @@
+@startuml diagramme
+
+package "Gestion des Utilisateurs et Rôles" {
+  abstract class Utilisateur {
+    +id: int
+    +nom: String
+    +prenom: String
+    +email: String
+    +telephone: String
+    +motDePasse: String
+    +dateCreation: DateTime
+    +actif: boolean
+  }
+
+  class Client extends Utilisateur {
+    +pointsFidelite: int
+    +datePremiereVisite: DateTime
+  }
+
+  abstract class Employe extends Utilisateur {
+    +dateEmbauche: DateTime
+    +salaire: float
+  }
+
+  class Technicien extends Employe {
+    +disponible: boolean
+    +mobile: boolean
+    +lastSyncDate: DateTime
+  }
+
+  class Mecanicien extends Technicien {
+    +certifications: String[]
+    +niveauExperience: String
+  }
+
+  class Apprenti extends Technicien {
+    +dateDebutFormation: DateTime
+    +tuteur: String
+    +niveauFormation: String
+  }
+
+  class ResponsableAtelier extends Employe {}
+  class ResponsableStock extends Employe {}
+  class Directeur extends Employe {}
+  class AdministrateurIT extends Employe {}
+
+  class Role {
+    +id: int
+    +nom: String
+    +description: String
+    +permissions: String[]
+  }
+
+  class UserRole {
+    +dateAttribution: DateTime
+    +actif: boolean
+  }
+}
+
+package "Gestion des Rendez-vous et Interventions" {
+  class RendezVous {
+    +id: int
+    +dateCreation: DateTime
+    +dateHeure: DateTime
+    +statut: StatutRendezVous
+    +canalReservation: String
+    +confirmationEnvoyee: boolean
+    +typeLieu: TypeLieu
+    +commentaire: String
+    +etaEstimee: DateTime
+  }
+
+  class Intervention {
+    +id: int
+    +description: String
+    +dureeEstimee: float
+    +dureeReelle: float
+    +dateRealisation: DateTime
+    +statut: StatutIntervention
+    +priorite: int
+    +commentaireTechnicien: String
+    +kilometrage: int
+  }
+
+  class AffectationTechnicien {
+    +role: RoleSurIntervention
+    +dateAffectation: DateTime
+  }
+
+  class Tournee {
+    +id: int
+    +date: Date
+    +ordrePassage: int[]
+    +kmParcourus: float
+    +heureDebut: DateTime
+    +heureFin: DateTime
+  }
+}
+
+package "Équipements et Référentiels Métier" {
+  abstract class EquipementReparable {
+    +id: int
+    +numeroSerie: String
+    +marque: String
+    +modele: String
+    +dateAchat: Date
+    +notes: String
+  }
+
+  class Velo extends EquipementReparable {}
+
+  class TypeIntervention {
+    +id: int
+    +nom: String
+    +description: String
+    +dureeStandard: float
+  }
+
+  class Competence {
+    +id: int
+    +nom: String
+    +description: String
+  }
+
+  class TechnicienCompetence {
+    +niveau: int
+    +dateEvaluation: DateTime
+  }
+  
+  class Adresse {
+    +id: int
+    +libelle: String
+    +rue: String
+    +ville: String
+    +codePostal: String
+    +pays: String
+  }
+}
+
+package "Gestion Commerciale" {
+  class Devis {
+    +id: int
+    +numero: String
+    +dateEmission: DateTime
+    +dateValidite: DateTime
+    +montantEstime: float
+    +statut: StatutDevis
+    +commentaire: String
+  }
+
+  class Facture {
+    +id: int
+    +numero: String
+    +dateEmission: DateTime
+    +montantHT: float
+    +montantTTC: float
+    +tva: float
+    +statut: StatutFacture
+  }
+
+  class Paiement {
+    +id: int
+    +montant: float
+    +moyen: String
+    +datePaiement: DateTime
+    +statut: String
+    +reference: String
+  }
+}
+
+package "Gestion des Stocks et Fournisseurs" {
+  class Atelier {
+    +id: int
+    +nom: String
+    +capacite: int
+    +telephone: String
+  }
+
+  class Vehicule {
+    +id: int
+    +immatriculation: String
+    +type: String
+    +capaciteCharge: float
+    +kmTotal: int
+  }
+
+  class Stock {
+    +id: int
+    +nom: String
+    +type: String
+    +capaciteMax: int
+    +dateMaj: DateTime
+  }
+
+  class Piece {
+    +id: int
+    +reference: String
+    +nom: String
+    +description: String
+    +seuilCritique: int
+    +prixUnitaire: float
+    +poidsPiece: float
+  }
+
+  class PieceUtilisee {
+    +quantite: int
+    +prixUnitaireAuMomentIntervention: float
+    +dateUtilisation: DateTime
+    +commentaire: String
+  }
+
+  class LigneStock {
+    +quantiteDisponible: int
+    +quantiteReservee: int
+    +emplacementPrecis: String
+    +dateModification: DateTime
+  }
+
+  class Commande {
+    +id: int
+    +numero: String
+    +dateCreation: DateTime
+    +dateLivraisonPrevue: DateTime
+    +dateLivraisonReelle: DateTime
+    +statut: StatutCommande
+    +montantHT: float
+    +montantTTC: float
+  }
+
+  class LigneCommande {
+    +quantiteCommandee: int
+    +quantiteLivree: int
+    +prixUnitaireAchat: float
+    +dateModification: DateTime
+  }
+
+  class Fournisseur {
+    +id: int
+    +nom: String
+    +contact: String
+    +email: String
+    +telephone: String
+    +delaiLivraisonMoyen: int
+    +noteQualite: int
+  }
+
+  class CatalogueFournisseur {
+    +referenceFournisseur: String
+    +prixAchat: float
+    +delaiLivraison: int
+    +quantiteMinimale: int
+    +estPrincipal: boolean
+    +dateModification: DateTime
+  }
+}
+
+package "Marketing et Fidélisation" {
+  class AvisClient {
+    +id: int
+    +note: int
+    +commentaire: String
+    +date: DateTime
+    +reponse: String
+    +dateReponse: DateTime
+  }
+
+  class CampagneMarketing {
+    +id: int
+    +nom: String
+    +type: String
+    +dateDebut: DateTime
+    +dateFin: DateTime
+    +tauxOuverture: float
+    +budget: float
+    +cible: String
+  }
+
+  class ProgrammeFidelite {
+    +id: int
+    +nom: String
+    +regles: String
+    +pointsParEuro: int
+    +seuilRecompense: int
+    +actif: boolean
+  }
+}
+
+package "Système et Notifications" {
+  class Notification {
+    +id: int
+    +type: String
+    +message: String
+    +canal: String
+    +dateEnvoi: DateTime
+    +statut: String
+  }
+
+  class Rapport {
+    +id: int
+    +type: String
+    +periode: String
+    +dateGeneration: DateTime
+    +contenu: String
+  }
+
+  class Log {
+    +id: int
+    +date: DateTime
+    +type: String
+    +details: String
+    +adresseIP: String
+  }
+}
+
+
+Utilisateur "1" -- "0..*" UserRole
+Role "1" -- "0..*" UserRole
+Client "1" -- "1..*" Adresse
+Technicien "0..*" -- "0..*" TechnicienCompetence
+Competence "1" -- "0..*" TechnicienCompetence
+Atelier "1" -- "0..*" Employe : est affecté à >
+Atelier "1" -- "1" Adresse
+Fournisseur "1" -- "1" Adresse
+
+Client "1" -- "0..*" RendezVous
+RendezVous "1" -- "1..*" Intervention
+RendezVous "1" -- "1" Adresse : a lieu à >
+Atelier "0..1" -- "0..*" RendezVous : concerne >
+RendezVous "1" -- "0..1" Tournee
+Tournee "1" o-- "1..*" Intervention
+(Intervention, Technicien) .. AffectationTechnicien
+Intervention "1" -- "1..*" AffectationTechnicien
+Technicien "1" -- "0..*" AffectationTechnicien
+Intervention "0..1" o-- "0..*" Intervention : est_reintervention_de >
+
+Client "1" -- "0..*" EquipementReparable
+Intervention "1" -- "1..*" EquipementReparable
+
+Atelier "1" o-- "1" Stock : a un >
+Vehicule "1" o-- "0..1" Stock : a un >
+Technicien "1" -- "0..1" Vehicule : conduit >
+(Piece, Stock) .. LigneStock
+Intervention "1" -- "0..*" PieceUtilisee
+Piece "1" -- "0..*" PieceUtilisee
+
+Fournisseur "1" -- "0..*" Commande
+Commande "1" -- "1..*" LigneCommande
+Piece "1" -- "0..*" LigneCommande
+Piece "1" -- "1..*" CatalogueFournisseur
+Fournisseur "1" -- "0..*" CatalogueFournisseur
+
+RendezVous "1" -- "0..*" Devis
+Devis "1" -- "0..1" Intervention
+Client "1" -- "0..*" Facture
+Facture "1" o-- "1..*" Intervention
+Facture "1" -- "0..*" Paiement
+
+Client "1" -- "0..*" AvisClient
+Intervention "1" -- "0..1" AvisClient
+@enduml
