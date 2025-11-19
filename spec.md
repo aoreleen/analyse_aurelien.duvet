@@ -2,8 +2,8 @@
 
 ## Système de Gestion d'Ateliers de Réparation de Vélos
 
-**Version :** 1.0  
-**Date :** 17 novembre 2025  
+**Version :** 1.1 - Post-Audit Qualité  
+**Date :** 19 novembre 2025  
 **Auteur :** Aurélien Duvet  
 **Projet :** Analyse - Telecom Nancy SEM7
 
@@ -26,12 +26,19 @@
    - 2.5. [Hypothèses et Dépendances](#25-hypothèses-et-dépendances)
 3. [Exigences Spécifiques](#3-exigences-spécifiques)
    - 3.1. [Exigences Fonctionnelles](#31-exigences-fonctionnelles)
+     - 3.1.1. [Priorisation Fonctionnelle (MoSCoW)](#311-priorisation-fonctionnelle-moscow)
+     - 3.1.2. [Exigences d'Administration](#312-exigences-dadministration)
    - 3.2. [Exigences d'Interface Externe](#32-exigences-dinterface-externe)
    - 3.3. [Exigences Non Fonctionnelles](#33-exigences-non-fonctionnelles)
    - 3.4. [Exigences relatives à la Base de Données](#34-exigences-relatives-à-la-base-de-données)
    - 3.5. [Conformité Légale et Réglementaire](#35-conformité-légale-et-réglementaire)
 4. [Modèle de Données](#4-modèle-de-données)
 5. [Annexes](#5-annexes)
+   - 5.1. [Glossaire](#51-glossaire)
+   - 5.2. [Références aux Documents Sources](#52-références-aux-documents-sources)
+   - 5.3. [Matrice de Traçabilité](#53-matrice-de-traçabilité)
+   - 5.4. [Plan de Tests (Synthèse)](#54-plan-de-tests-synthèse)
+   - 5.5. [Dictionnaire de Données (Tabulaire)](#55-dictionnaire-de-données-tabulaire)
 
 ---
 
@@ -67,6 +74,7 @@ Le système supportera jusqu'à **200 ateliers** et **300 utilisateurs simultan�
 - **MTTR** : Mean Time To Repair (Temps Moyen de Réparation)
 - **SLA** : Service Level Agreement
 - **CSV/XLSX/PDF** : Formats de fichiers d'export
+- **MoSCoW** : Must have, Should have, Could have, Won't have (Méthode de Priorisation)
 
 ### 1.4. Références
 
@@ -137,6 +145,10 @@ Les principales fonctions du système sont organisées en modules :
 - Collecte d'avis et notes clients
 - Programme de fidélité (points)
 
+#### **Module Administration (Nouveau)**
+- Gestion des comptes employés et rôles
+- Paramétrage des ateliers et véhicules
+
 ### 2.3. Caractéristiques des Utilisateurs
 
 | Profil Utilisateur | Description | Compétences Techniques | Fonctions Principales |
@@ -144,10 +156,10 @@ Les principales fonctions du système sont organisées en modules :
 | **Client** | Particulier souhaitant faire réparer son vélo | Utilisation web/mobile basique | Prise de RDV, suivi, paiement, avis |
 | **Technicien/Mécanicien** | Professionnel effectuant les réparations | Utilisation d'applications mobiles | Interventions, consultation planning, historique |
 | **Apprenti** | Technicien en formation | Utilisation d'applications mobiles | Interventions assistées, tâches quotidiennes |
-| **Responsable des ateliers** | Gestionnaire du planning et des affectations | Utilisation d'outils de gestion | Planification, affectation, supervision |
+| **Responsable des ateliers** | Gestionnaire du planning et des affectations | Utilisation d'outils de gestion | Planification, affectation, supervision, administration |
 | **Responsable des stocks** | Gestionnaire des pièces et fournisseurs | Utilisation d'outils de gestion | Stocks, commandes, rapports |
 | **Directeur des ateliers** | Direction opérationnelle | Consultation de tableaux de bord | Vision globale, reporting, décisions |
-| **Administrateur IT** | Responsable technique du système | Compétences techniques avancées | Configuration, intégrations, maintenance |
+| **Administrateur IT** | Responsable technique du système | Compétences techniques avancées | Configuration, intégrations, maintenance, administration |
 
 ### 2.4. Contraintes Générales
 
@@ -156,14 +168,14 @@ Les principales fonctions du système sont organisées en modules :
 - **CO-003** : Le système doit être conforme RGPD
 - **CO-004** : Les intégrations de paiement doivent respecter les standards PCI-DSS
 - **CO-005** : L'architecture doit supporter 200 ateliers et 300 utilisateurs simultanés
-- **CO-006** : Le mode hors-ligne doit fonctionner au minimum 45-60 minutes
+- **CO-006** : Le mode hors-ligne doit fonctionner au minimum **60 minutes**
 
 ### 2.5. Hypothèses et Dépendances
 
 - **HY-001** : Les ateliers disposent d'une connexion internet stable
 - **HY-002** : Les techniciens mobiles disposent de smartphones ou tablettes
-- **HY-003** : Les API de cartographie tierces (ex: OpenStreetMap, Google Maps) sont accessibles
-- **HY-004** : Un prestataire de paiement en ligne compatible est disponible
+- **HY-003** : Les API de cartographie tierces (ex: OpenStreetMap, Google Maps) sont accessibles. **Choix de l'API de cartographie (ex: OpenStreetMap) sera figé en phase de conception.**
+- **HY-004** : Un prestataire de paiement en ligne compatible est disponible. **Choix du prestataire de paiement (ex: Stripe) sera figé en phase de conception.**
 - **HY-005** : Les TPE mobiles peuvent s'intégrer via API ou SDK standard
 
 ---
@@ -172,8 +184,7 @@ Les principales fonctions du système sont organisées en modules :
 
 ### 3.1. Exigences Fonctionnelles
 
-
-#### FR1 - Prendre un rendez-vous
+#### FR1 - Prendre un rendez-vous (Must Have)
 
 **Description** : Le système doit permettre à un client de réserver un créneau pour une réparation et obtenir une confirmation explicite sans appel téléphonique.
 
@@ -191,16 +202,18 @@ Les principales fonctions du système sont organisées en modules :
 - Empêcher les doubles réservations sur le même créneau et ressource
 
 **Cas alternatifs** :
-- Si le client utilise un formulaire web sans choix de créneau, le système propose des créneaux disponibles et déclenche un appel ou un message de confirmation
+- Si le client utilise un formulaire web sans choix de créneau, le système propose des créneaux disponibles et déclenche un appel ou un message de confirmation.
+- **Annulation/Report (Nouveau)** : Le client doit pouvoir annuler ou reporter un RDV via un lien sécurisé. Le Responsable des ateliers reçoit une notification de l'action pour valider la libération du créneau.
 
 **Critères d'acceptation** :
-- Le client peut sélectionner un créneau disponible
-- Une confirmation est envoyée en moins de 5 minutes
-- Aucune double réservation n'est possible
+- **Critère 1** : Le client peut sélectionner un créneau disponible et le valider.
+- **Critère 2** : Une confirmation est envoyée en moins de **5 minutes**.
+- **Critère 3** : Le système doit garantir l'absence de double réservation sur la même ressource (technicien/atelier) et le même créneau.
+- **Critère 4 (Nouveau)** : Le RDV annulé/reporté doit mettre à jour le statut du RDV (`RendezVous.statut`) dans les **60 secondes** suivant l'action.
 
 ---
 
-#### FR2 - Gérer le planning des interventions
+#### FR2 - Gérer le planning des interventions (Must Have)
 
 **Description** : Le système doit permettre au Responsable des ateliers de planifier et d'affecter des interventions à des techniciens.
 
@@ -219,11 +232,15 @@ Les principales fonctions du système sont organisées en modules :
 - Gérer ateliers et interventions à domicile séparément
 
 **Cas alternatifs** :
-- Le système propose une affectation automatique basée sur compétences et disponibilité ; le responsable peut la valider ou la modifier
+- Le système propose une affectation automatique basée sur compétences et disponibilité ; le responsable peut la valider ou la modifier.
+
+**Critères d'acceptation** :
+- **Critère 1** : L'interface de planification doit afficher les disponibilités et contraintes en temps réel (< 1 seconde de latence).
+- **Critère 2** : L'affectation manuelle ou automatique d'une intervention doit être enregistrée et visible sur le planning du technicien en moins de **5 secondes**.
 
 ---
 
-#### FR3 - Notifier un nouveau rendez-vous
+#### FR3 - Notifier un nouveau rendez-vous (Must Have)
 
 **Description** : Le système doit permettre au technicien de recevoir une notification pour chaque nouveau rendez-vous.
 
@@ -240,11 +257,15 @@ Les principales fonctions du système sont organisées en modules :
 - Notifications critiques livrées en temps quasi réel (< 60s)
 
 **Cas alternatifs** :
-- Si l'application n'est pas disponible, le système envoie une notification par email
+- Si l'application n'est pas disponible, le système envoie une notification par email.
+
+**Critères d'acceptation** :
+- **Critère 1** : 95% des notifications pour un nouveau RDV doivent être délivrées en moins de **60 secondes** (selon PERF-001).
+- **Critère 2** : L'alerte doit être visible dans l'application mobile même si celle-ci n'est pas au premier plan.
 
 ---
 
-#### FR4 - Proposer une liste de tâches quotidienne
+#### FR4 - Proposer une liste de tâches quotidienne (Must Have)
 
 **Description** : Le système doit permettre au mécanicien de consulter une liste de tâches proposée pour la journée.
 
@@ -262,11 +283,15 @@ Les principales fonctions du système sont organisées en modules :
 - La liste doit tenir compte des urgences et des indisponibilités
 
 **Cas alternatifs** :
-- L'utilisateur peut filtrer la liste par urgence, type d'intervention ou atelier
+- L'utilisateur peut filtrer la liste par urgence, type d'intervention ou atelier.
+
+**Critères d'acceptation** :
+- **Critère 1** : La liste des tâches quotidiennes doit s'afficher en moins de **2 secondes** lors du chargement initial (selon PERF-003).
+- **Critère 2** : La modification du statut d'une tâche doit être enregistrée et répercutée dans le planning du ResponsableAtelier en moins de **5 secondes**.
 
 ---
 
-#### FR5 - Envoyer confirmations et rappels
+#### FR5 - Envoyer confirmations et rappels (Must Have)
 
 **Description** : Le système doit envoyer automatiquement des confirmations et rappels de rendez-vous aux clients.
 
@@ -285,11 +310,15 @@ Les principales fonctions du système sont organisées en modules :
 - Rappels adaptables par canal
 
 **Cas alternatifs** :
-- Le système peut émettre un appel automatisé si configuré
+- Le système peut émettre un appel automatisé si configuré.
+
+**Critères d'acceptation** :
+- **Critère 1** : La confirmation initiale doit être livrée au client en moins de **3 minutes** après la validation du RDV.
+- **Critère 2** : Le système doit pouvoir être configuré pour envoyer des rappels par SMS, Email et/ou Notification Push.
 
 ---
 
-#### FR6 - Consulter l'historique des réparations
+#### FR6 - Consulter l'historique des réparations (Must Have)
 
 **Description** : Le système doit permettre de consulter l'historique complet des interventions d'un vélo ou d'un client.
 
@@ -305,11 +334,15 @@ Les principales fonctions du système sont organisées en modules :
 - Accès soumis aux droits et RGPD
 
 **Cas alternatifs** :
-- L'utilisateur peut exporter l'historique en PDF
+- L'utilisateur peut exporter l'historique en PDF.
+
+**Critères d'acceptation** :
+- **Critère 1** : L'historique complet pour un vélo/client donné doit être affiché en moins de **1 seconde** (selon PERF-003).
+- **Critère 2** : L'export de l'historique en PDF doit être généré et téléchargeable en moins de **5 secondes**.
 
 ---
 
-#### FR7 - Décrementer automatiquement le stock
+#### FR7 - Décrementer automatiquement le stock (Must Have)
 
 **Description** : Le système doit déclencher automatiquement la décrémentation des quantités de pièces lors d'une intervention.
 
@@ -328,11 +361,15 @@ Les principales fonctions du système sont organisées en modules :
 - Opération horodatée et traçable
 
 **Cas alternatifs** :
-- Le responsable peut valider manuellement les sorties de stock
+- Le responsable peut valider manuellement les sorties de stock.
+
+**Critères d'acceptation** :
+- **Critère 1** : La décrémentation des quantités doit être effective dans la base de données en moins de **300ms** après validation (transaction ACID).
+- **Critère 2** : Le solde du stock affiché dans l'interface doit être précis à **100%** après chaque décrémentation.
 
 ---
 
-#### FR8 - Alerter en cas de seuil critique de stock
+#### FR8 - Alerter en cas de seuil critique de stock (Must Have)
 
 **Description** : Le système doit envoyer une alerte lorsqu'une référence atteint un seuil critique.
 
@@ -350,11 +387,15 @@ Les principales fonctions du système sont organisées en modules :
 - Alertes critiques livrées en temps quasi réel
 
 **Cas alternatifs** :
-- Le système peut escalader vers un supérieur si l'alerte n'est pas traitée
+- Le système peut escalader vers un supérieur si l'alerte n'est pas traitée dans les 24 heures.
+
+**Critères d'acceptation** :
+- **Critère 1** : L'alerte doit être déclenchée et livrée au Responsable des stocks en moins de **60 secondes** après le dépassement du seuil (selon PERF-002).
+- **Critère 2** : Le tableau de bord du Responsable des stocks doit afficher un compteur d'alertes non traitées.
 
 ---
 
-#### FR9 - Proposer des suggestions de commande
+#### FR9 - Proposer des suggestions de commande (Should Have)
 
 **Description** : Le système doit générer des suggestions de commande pour les références sous seuil.
 
@@ -372,11 +413,15 @@ Les principales fonctions du système sont organisées en modules :
 - Le responsable conserve la validation finale des commandes
 
 **Cas alternatifs** :
-- Le système peut être configuré pour des commandes automatiques avec SLA
+- Le système peut être configuré pour des commandes automatiques avec SLA.
+
+**Critères d'acceptation** :
+- **Critère 1** : La génération de la liste de suggestions pour 10 000 références doit prendre moins de **5 secondes**.
+- **Critère 2** : La quantité suggérée doit être calculée sur la base de la moyenne de consommation des 3 derniers mois + la quantité critique.
 
 ---
 
-#### FR10 - Valider une commande fournisseur
+#### FR10 - Valider une commande fournisseur (Must Have)
 
 **Description** : Le système doit permettre la validation manuelle d'une commande proposée.
 
@@ -394,11 +439,15 @@ Les principales fonctions du système sont organisées en modules :
 - Validation requise pour déclencher l'envoi effectif
 
 **Cas alternatifs** :
-- Configuration possible de règles de pré-approbation pour références récurrentes
+- Configuration possible de règles de pré-approbation pour références récurrentes.
+
+**Critères d'acceptation** :
+- **Critère 1** : La validation et l'envoi (ou mise en file d'attente) de la commande doivent s'effectuer en moins de **1 seconde**.
+- **Critère 2** : Le statut de la commande (`Commande.statut`) doit passer à "Envoyée" (ou équivalent) après validation.
 
 ---
 
-#### FR11 - Générer rapport de rotation des stocks
+#### FR11 - Générer rapport de rotation des stocks (Should Have)
 
 **Description** : Le système doit générer un rapport sur le taux de rotation des références.
 
@@ -414,11 +463,15 @@ Les principales fonctions du système sont organisées en modules :
 - Période de calcul configurable (mensuelle, trimestrielle)
 
 **Cas alternatifs** :
-- Le rapport peut être généré automatiquement et envoyé par email
+- Le rapport peut être généré automatiquement et envoyé par email.
+
+**Critères d'acceptation** :
+- **Critère 1** : Le rapport (y compris les calculs) doit être généré et affiché en moins de **5 secondes**.
+- **Critère 2** : Le taux de rotation doit être calculé selon la formule (Coût des marchandises vendues / Valeur moyenne du stock).
 
 ---
 
-#### FR12 - Générer rapport des articles les plus utilisés
+#### FR12 - Générer rapport des articles les plus utilisés (Must Have)
 
 **Description** : Le système doit lister les articles les plus utilisés pour prioriser les achats.
 
@@ -434,11 +487,15 @@ Les principales fonctions du système sont organisées en modules :
 - Tri possible par atelier, par période ou global
 
 **Cas alternatifs** :
-- Présentation sous forme de graphique
+- Présentation sous forme de graphique.
+
+**Critères d'acceptation** :
+- **Critère 1** : Le classement des 100 articles les plus utilisés doit être affiché en moins de **1 seconde**.
+- **Critère 2** : Le rapport doit permettre un tri par quantité utilisée et par valeur financière.
 
 ---
 
-#### FR13 - Générer rapport fournisseurs
+#### FR13 - Générer rapport fournisseurs (Should Have)
 
 **Description** : Le système doit produire un rapport sur les fournisseurs (délais, qualité, prix).
 
@@ -455,11 +512,15 @@ Les principales fonctions du système sont organisées en modules :
 - Données consolidées par référence et période
 
 **Cas alternatifs** :
-- Rapport formaté pour négociations fournisseurs
+- Rapport formaté pour négociations fournisseurs.
+
+**Critères d'acceptation** :
+- **Critère 1** : Le délai de livraison moyen (DLM) des 10 principaux fournisseurs doit être calculé sur les 6 derniers mois.
+- **Critère 2** : Le taux de conformité doit être affiché (Quantité conforme/Quantité totale reçue).
 
 ---
 
-#### FR14 - Générer rapport des coûts de stock
+#### FR14 - Générer rapport des coûts de stock (Must Have)
 
 **Description** : Le système doit générer un rapport sur le coût moyen des pièces en stock.
 
@@ -473,14 +534,18 @@ Les principales fonctions du système sont organisées en modules :
 - Rapport exportable montrant coût moyen et valeur totale du stock
 
 **Contraintes** :
-- Calcul basé sur méthode de valorisation configurable
+- Calcul basé sur méthode de valorisation configurable (ex: Coût Moyen Unitaire Pondéré - CMUP)
 
 **Cas alternatifs** :
-- Rapport mensuel automatique envoyé à la direction
+- Rapport mensuel automatique envoyé à la direction.
+
+**Critères d'acceptation** :
+- **Critère 1** : La valeur totale du stock doit être calculée et affichée avec une précision d'au moins 2 décimales.
+- **Critère 2** : Le rapport doit être exportable en XLSX.
 
 ---
 
-#### FR15 - Optimiser les tournées des techniciens
+#### FR15 - Optimiser les tournées des techniciens (Should Have)
 
 **Description** : Le système doit calculer un itinéraire optimisé pour les rendez-vous du jour.
 
@@ -498,11 +563,15 @@ Les principales fonctions du système sont organisées en modules :
 - Prendre en compte données trafic si disponible
 
 **Cas alternatifs** :
-- L'utilisateur peut choisir d'optimiser pour distance ou durée
+- L'utilisateur peut choisir d'optimiser pour distance ou durée.
+
+**Critères d'acceptation** :
+- **Critère 1** : L'itinéraire calculé pour une tournée de 10 arrêts doit être retourné en moins de **3 secondes**.
+- **Critère 2** : L'ordre de passage proposé doit réduire la distance totale de l'itinéraire initial de plus de **10%**.
 
 ---
 
-#### FR16 - Estimer le temps de trajet (ETA)
+#### FR16 - Estimer le temps de trajet (ETA) (Must Have)
 
 **Description** : Le système doit fournir une estimation du temps de trajet entre rendez-vous.
 
@@ -519,11 +588,15 @@ Les principales fonctions du système sont organisées en modules :
 - Estimation doit prendre en compte le trafic en temps réel si disponible
 
 **Cas alternatifs** :
-- ETA basé sur conditions historiques si données trafic indisponibles
+- ETA basé sur conditions historiques si données trafic indisponibles.
+
+**Critères d'acceptation** :
+- **Critère 1** : L'affichage de l'ETA doit être rafraîchi toutes les **60 secondes** si le technicien est en déplacement.
+- **Critère 2** : La précision de l'ETA doit être de +/- **10 minutes** (selon FR17).
 
 ---
 
-#### FR17 - Informer le client de l'ETA du technicien
+#### FR17 - Informer le client de l'ETA du technicien (Should Have)
 
 **Description** : Le système doit communiquer l'estimation d'arrivée du technicien au client.
 
@@ -541,11 +614,15 @@ Les principales fonctions du système sont organisées en modules :
 - Marge d'erreur acceptable : +/- 10 minutes
 
 **Cas alternatifs** :
-- Alerte si l'ETA change de plus de 10 minutes
+- Alerte si l'ETA change de plus de 10 minutes.
+
+**Critères d'acceptation** :
+- **Critère 1** : Le client reçoit une notification (SMS/Email) si l'ETA est dans l'heure suivante.
+- **Critère 2** : L'alerte de changement d'ETA doit être envoyée si la modification est supérieure à **10 minutes** par rapport à l'ETA précédent.
 
 ---
 
-#### FR18 - Accéder hors-ligne aux données essentielles
+#### FR18 - Accéder hors-ligne aux données essentielles (Must Have)
 
 **Description** : Le système doit permettre l'accès hors-ligne au planning, coordonnées clients et historique.
 
@@ -560,15 +637,19 @@ Les principales fonctions du système sont organisées en modules :
 - Actions saisies en local mises en queue de synchronisation
 
 **Contraintes** :
-- Durée opérationnelle hors-ligne : au moins 45-60 minutes
-- Données locales chiffrées
+- Durée opérationnelle hors-ligne : au moins **60 minutes** (Valeur fixée)
+- Données locales chiffrées (SEC-001)
 
 **Cas alternatifs** :
-- Mode lecture seule si espace local limité
+- Mode lecture seule si espace local limité.
+
+**Critères d'acceptation** :
+- **Critère 1** : Le technicien doit pouvoir consulter 100% du planning du jour et des coordonnées clients sans connexion pendant **60 minutes** (selon ACCESS-001).
+- **Critère 2** : La saisie d'une intervention hors ligne doit être possible et mise en file d'attente (queue de synchronisation).
 
 ---
 
-#### FR19 - Synchroniser les données après offline
+#### FR19 - Synchroniser les données après offline (Must Have)
 
 **Description** : Le système doit synchroniser les données locales avec le serveur après reconnexion.
 
@@ -587,11 +668,16 @@ Les principales fonctions du système sont organisées en modules :
 - Processus journalisé pour audit
 
 **Cas alternatifs** :
-- Un administrateur peut forcer une synchronisation
+- Un administrateur peut forcer une synchronisation.
+- **Résolution de Conflits (CRITIQUE)** : En cas de modification concurrente (Offline vs. Serveur), la règle appliquée par défaut est **Priorité à la dernière écriture (Last Write Wins - LWW)**, l'événement étant déterminé par l'`horodatage` du log de modification. Si l'utilisateur est `ResponsableAtelier`, le conflit est signalé pour résolution manuelle.
+
+**Critères d'acceptation** :
+- **Critère 1** : Après reconnexion, 100% des données saisies hors-ligne doivent être synchronisées avec le serveur en moins de **10 secondes** (pour un lot de 5 interventions).
+- **Critère 2** : En cas de conflit (LWW), le log doit conserver l'enregistrement de l'opération perdue pour audit (MAINT-001).
 
 ---
 
-#### FR20 - Générer un devis en ligne
+#### FR20 - Générer un devis en ligne (Must Have)
 
 **Description** : Le système doit permettre la génération et l'acceptation de devis en ligne.
 
@@ -610,18 +696,22 @@ Les principales fonctions du système sont organisées en modules :
 - Modification du devis déclenche une notification
 
 **Cas alternatifs** :
-- Le client peut accepter partiellement le devis
+- Le client peut accepter partiellement le devis.
+
+**Critères d'acceptation** :
+- **Critère 1** : Un devis doit être généré en PDF et envoyé au client par email en moins de **5 secondes**.
+- **Critère 2** : L'acceptation en ligne par le client doit mettre à jour le statut du devis (`Devis.statut`) immédiatement.
 
 ---
 
-#### FR21 - Proposer paiement en ligne
+#### FR21 - Proposer paiement en ligne (Must Have)
 
 **Description** : Le système doit permettre le paiement en ligne lors de la prise ou confirmation du rendez-vous.
 
 **Acteurs** : Client, Administrateur IT
 
 **Prérequis** :
-- Intégration d'un prestataire de paiement sécurisé
+- Intégration d'un prestataire de paiement sécurisé (HY-004)
 - Page de paiement conforme aux standards
 
 **Postconditions** :
@@ -629,14 +719,19 @@ Les principales fonctions du système sont organisées en modules :
 - Statut du rendez-vous mis à jour
 
 **Contraintes** :
-- Respect des standards bancaires et sécurité des flux
+- Respect des standards bancaires et sécurité des flux (PCI-DSS)
 
 **Cas alternatifs** :
-- Réservation sans paiement avec rappel/facturation ultérieure
+- Réservation sans paiement avec rappel/facturation ultérieure.
+- **Échec de Paiement (Nouveau)** : En cas d'échec de paiement, la facture est mise à jour au statut "Imp unpaid" et un système de relance client (email/SMS) est déclenché 15 minutes après l'échec.
+
+**Critères d'acceptation** :
+- **Critère 1** : L'enregistrement d'un paiement réussi doit être effectué en moins de **500ms** (selon PERF-003).
+- **Critère 2** : Le système ne doit stocker aucune donnée de carte bancaire (SEC-002).
 
 ---
 
-#### FR22 - Encaisser via TPE mobile
+#### FR22 - Encaisser via TPE mobile (Must Have)
 
 **Description** : Le système doit permettre l'encaissement sur place via un TPE mobile.
 
@@ -655,11 +750,16 @@ Les principales fonctions du système sont organisées en modules :
 - Journalisation des transactions
 
 **Cas alternatifs** :
-- Paiement manuel temporaire si TPE indisponible
+- Paiement manuel temporaire si TPE indisponible.
+- **Remboursement/Annulation (Nouveau)** : Le Technicien ou le Responsable des ateliers doit pouvoir initier un remboursement partiel ou total via le TPE/l'application. Le statut de la facture associée (`Facture.statut`) doit être mis à jour à "Remboursée" ou "Partiellement remboursée" et l'action journalisée.
+
+**Critères d'acceptation** :
+- **Critère 1** : L'encaissement via TPE doit être validé et enregistré dans le système en moins de **2 secondes**.
+- **Critère 2** : Chaque transaction TPE doit générer une entrée dans la table `Paiement` et la table `Log`.
 
 ---
 
-#### FR23 - Émettre une facture après intervention
+#### FR23 - Émettre une facture après intervention (Must Have)
 
 **Description** : Le système doit générer une facture après chaque intervention.
 
@@ -678,11 +778,15 @@ Les principales fonctions du système sont organisées en modules :
 - Conservation conforme RGPD
 
 **Cas alternatifs** :
-- Facture proforma temporaire pour accord sur place
+- Facture proforma temporaire pour accord sur place.
+
+**Critères d'acceptation** :
+- **Critère 1** : La génération de la facture doit être instantanée après la clôture de l'intervention (< 1 seconde).
+- **Critère 2** : Le numéro de facture doit être séquentiel et unique (LEGAL-002).
 
 ---
 
-#### FR24 - Exporter des rapports
+#### FR24 - Exporter des rapports (Must Have)
 
 **Description** : Le système doit permettre le téléchargement de rapports en CSV, XLSX et PDF.
 
@@ -700,11 +804,15 @@ Les principales fonctions du système sont organisées en modules :
 - Exports conformes aux formats standards
 
 **Cas alternatifs** :
-- Exports programmés périodiques par email
+- Exports programmés périodiques par email.
+
+**Critères d'acceptation** :
+- **Critère 1** : L'export d'un jeu de données de 5 000 lignes doit être initié en moins de **3 secondes**.
+- **Critère 2** : Les fichiers exportés doivent s'ouvrir correctement avec Microsoft Excel, LibreOffice et un éditeur de texte standard.
 
 ---
 
-#### FR25 - Collecter avis et notes clients
+#### FR25 - Collecter avis et notes clients (Could Have)
 
 **Description** : Le système doit permettre aux clients de laisser une note et un commentaire après intervention.
 
@@ -722,7 +830,115 @@ Les principales fonctions du système sont organisées en modules :
 - Respect de l'anonymat si demandé
 
 **Cas alternatifs** :
-- Relance si pas de réponse après X jours
+- Relance si pas de réponse après X jours.
+
+**Critères d'acceptation** :
+- **Critère 1** : Le client doit pouvoir laisser une note de 1 à 5 étoiles (champ `AvisClient.note`) sans autre information obligatoire.
+- **Critère 2** : La notification au Responsable marketing doit être envoyée immédiatement si la note est inférieure à 3/5.
+
+---
+
+### 3.1.1. Priorisation Fonctionnelle (MoSCoW)
+
+| Exigence | Priorisation (MoSCoW) | Rationale |
+|:---|:---|:---|
+| FR1 - Prendre un rendez-vous | **Must Have** | Cœur du service client. |
+| FR2 - Gérer le planning | **Must Have** | Opérationnel critique, organisation du travail. |
+| FR3 - Notifier un nouveau RDV | **Must Have** | Permet l'exécution immédiate du travail. |
+| FR4 - Liste de tâches quotidienne | **Must Have** | Outil essentiel pour l'exécution du travail du mécanicien. |
+| FR5 - Envoyer confirmations | **Must Have** | Relation client et réduction des 'no-show'. |
+| FR6 - Consulter l'historique | **Must Have** | Essentiel pour le diagnostic et la traçabilité. |
+| FR7 - Décrémenter stock | **Must Have** | Maintien de l'inventaire précis. |
+| FR8 - Alerter seuil critique | **Must Have** | Évite la rupture de stock. |
+| FR9 - Suggérer commande | **Should Have** | Optimisation des achats (non bloquant). |
+| FR10 - Valider commande | **Must Have** | Processus d'achat de pièces. |
+| FR11 - Rapport rotation | **Should Have** | Optimisation de la gestion (non bloquant pour l'opérationnel). |
+| FR12 - Rapport articles utilisés | **Must Have** | Aide à la décision pour les achats prioritaires. |
+| FR13 - Rapport fournisseurs | **Should Have** | Aide à la négociation (non bloquant). |
+| FR14 - Rapport des coûts | **Must Have** | Essentiel pour le suivi financier. |
+| FR15 - Optimiser les tournées | **Should Have** | Optimisation logistique (non critique pour la prise de RDV). |
+| FR16 - Estimer le temps de trajet | **Must Have** | Information vitale pour la planification et le client. |
+| FR17 - Informer le client de l'ETA | **Should Have** | Amélioration de l'expérience client. |
+| FR18 - Accès hors-ligne | **Must Have** | Nécessaire pour les techniciens mobiles (CO-006). |
+| FR19 - Synchronisation offline | **Must Have** | Assure l'intégrité des données saisies hors ligne. |
+| FR20 - Générer un devis | **Must Have** | Processus commercial standard. |
+| FR21 - Paiement en ligne | **Must Have** | Nécessaire pour les flux de paiement (PCI-DSS). |
+| FR22 - Encaisser TPE mobile | **Must Have** | Nécessaire pour les flux de paiement (PCI-DSS) en mobilité. |
+| FR23 - Émettre une facture | **Must Have** | Obligation légale (LEGAL-002). |
+| FR24 - Exporter des rapports | **Must Have** | Permet l'analyse et la communication des données. |
+| FR25 - Collecter avis | **Could Have** | Fonctionnalité de fidélisation (non critique V1). |
+| **FR26 - Gestion des Comptes** | **Must Have** | Administration et sécurité (SEC-004). |
+| **FR27 - Récupération et Sécurité** | **Must Have** | Sécurité et continuité de service. |
+| **FR28 - Paramétrage des Ateliers** | **Must Have** | Configuration initiale et maintenance des référentiels. |
+
+---
+
+### 3.1.2. Exigences d'Administration
+
+#### FR26 - Gestion des Comptes Employés (Must Have)
+
+**Description** : Le système doit permettre à l'Administrateur IT ou au Responsable des ateliers de gérer le cycle de vie des comptes Employe, y compris l'attribution de rôles/permissions et le verrouillage de compte en cas d'inactivité ou de problème.
+
+**Acteurs** : Administrateur IT, Responsable des ateliers
+
+**Prérequis** :
+- Utilisateur avec rôle administrateur ou gestion des comptes
+- Politique de mots de passe robuste (SEC-004)
+
+**Postconditions** :
+- Compte créé, modifié, supprimé ou verrouillé/déverrouillé
+- Historique des modifications journalisé (Log)
+
+**Contraintes** :
+- Les permissions doivent être granulaires et basées sur le rôle (SEC-004)
+
+**Critères d'acceptation** :
+- **Critère 1** : L'Administrateur doit pouvoir assigner un ou plusieurs `Role` à un `Employe` et cette attribution doit être effective en moins de **1 seconde**.
+- **Critère 2** : Le système doit verrouiller un compte après **5 tentatives** de connexion infructueuses (SEC-004).
+- **Critère 3** : La création d'un nouvel employé doit mettre à jour les tables `Employe` et `UserRole`.
+
+#### FR27 - Récupération et Sécurité (Must Have)
+
+**Description** : Le système doit implémenter un processus de récupération de mot de passe sécurisé et journaliser tous les événements de connexion et déconnexion des employés.
+
+**Acteurs** : Employe, Administrateur IT
+
+**Prérequis** :
+- Email ou téléphone valide enregistré pour l'utilisateur
+- Logs actifs (MAINT-001)
+
+**Postconditions** :
+- Réinitialisation sécurisée du mot de passe
+- Journalisation de la connexion/déconnexion et des tentatives d'accès
+
+**Contraintes** :
+- Le lien de réinitialisation doit expirer après **15 minutes**.
+- Les mots de passe ne doivent jamais être stockés en clair.
+
+**Critères d'acceptation** :
+- **Critère 1** : Le processus de récupération de mot de passe doit utiliser un jeton unique envoyé par email.
+- **Critère 2** : Chaque connexion et déconnexion d'un `Employe` doit générer une entrée horodatée dans la table `Log`.
+
+#### FR28 - Paramétrage des Ateliers (Must Have)
+
+**Description** : Le système doit permettre la création, la modification et la suppression des entités `Atelier` et `Vehicule`, et l'affectation des `Employe` et des `Stock` à ces entités.
+
+**Acteurs** : Responsable des ateliers, Administrateur IT
+
+**Prérequis** :
+- Accès au module d'administration du référentiel
+- Données géographiques pour l'adresse de l'Atelier
+
+**Postconditions** :
+- Référentiel des ateliers et véhicules à jour
+- Les employés et stocks sont correctement associés à leur lieu de travail/véhicule
+
+**Contraintes** :
+- Un `Atelier` doit avoir une `Adresse` (DB-002)
+
+**Critères d'acceptation** :
+- **Critère 1** : Le formulaire de création d'un nouvel `Atelier` doit être validé en moins de **1 seconde**.
+- **Critère 2** : L'affectation d'un `Employe` ou d'un `Stock` à un `Atelier` doit être enregistrée correctement dans les associations.
 
 ---
 
@@ -754,12 +970,12 @@ Les principales fonctions du système sont organisées en modules :
 #### 3.2.3. Interfaces Logicielles
 
 **SI-001 : API de Cartographie**
-- Intégration avec API de cartographie (OpenStreetMap, Google Maps, etc.)
+- Intégration avec API de cartographie (OpenStreetMap, Google Maps, etc.). **Choix technique à figer : OpenStreetMap est le choix par défaut.**
 - Support du calcul d'itinéraires optimisés
 - Accès aux données de trafic en temps réel
 
 **SI-002 : API de Paiement**
-- Intégration avec prestataire de paiement en ligne (Stripe, PayPal, etc.)
+- Intégration avec prestataire de paiement en ligne (Stripe, PayPal, etc.). **Choix technique à figer : Stripe est le choix par défaut.**
 - Support des paiements par carte bancaire
 - Conformité PCI-DSS
 
@@ -786,45 +1002,45 @@ Les principales fonctions du système sont organisées en modules :
 #### 3.3.1. Fiabilité
 
 **REL-001 : Disponibilité du système**
-- Disponibilité de 99,9% sur les services critiques (prise de RDV, planning, stocks)
-- Vérification : Mesure d'uptime sur 30 jours ≥ 99,9%
+- Disponibilité de **99,9%** sur les services critiques (prise de RDV, planning, stocks)
+- Vérification : Mesure d'uptime sur 30 jours $\ge 99,9\%$
 - MTTR (temps moyen de rétablissement) < 1 heure
 
 **REL-002 : Précision des stocks**
-- Tolérance d'erreur des quantités de stock ≤ 1%
+- Tolérance d'erreur des quantités de stock $\le 1\%$
 - Vérification : Audit mensuel comparant stock physique et applicatif
 - Tests d'intégrité après opérations massives
 
 #### 3.3.2. Performance
 
 **PERF-001 : Notifications critiques**
-- 95% des notifications délivrées en moins de 60 secondes
+- **95%** des notifications délivrées en moins de **60 secondes**
 - Vérification : Tests de charge et mesure de latence
 
 **PERF-002 : Synchronisation des stocks**
-- Latence de synchronisation ≤ 1 heure pour mises à jour standard
-- Latence ≤ 60 secondes pour alertes critiques
+- Latence de synchronisation $\le 1$ heure pour mises à jour standard
+- Latence $\le 60$ secondes pour alertes critiques
 - Vérification : Mesure de latence sur échantillons d'opérations
 
 **PERF-003 : Temps de réponse**
-- Pages web : < 2 secondes (95e percentile)
-- API : < 500ms (95e percentile)
-- Recherche : < 1 seconde (95e percentile)
+- Pages web : $\lt 2$ secondes (95e percentile)
+- API : $\lt 500$ms (95e percentile)
+- Recherche : $\lt 1$ seconde (95e percentile)
 
 #### 3.3.3. Accessibilité
 
 **ACCESS-001 : Mode hors-ligne**
-- Fonctionnement hors connexion minimum 45-60 minutes
+- Fonctionnement hors connexion minimum **60 minutes** (Valeur fixée)
 - Accès au planning, coordonnées clients, historique
 - Saisie d'interventions en mode déconnecté
 - Synchronisation automatique à la reconnexion
-- Vérification : Tests fonctionnels hors ligne, taux de réussite ≥ 99%
+- Vérification : Tests fonctionnels hors ligne, taux de réussite $\ge 99\%$
 
 #### 3.3.4. Scalabilité
 
 **SCAL-001 : Montée en charge**
-- Support de 200 ateliers simultanément
-- Support de 300 utilisateurs simultanés en période de pointe
+- Support de **200 ateliers** simultanément
+- Support de **300 utilisateurs simultanés** en période de pointe
 - Vérification : Tests de charge avec 300 connexions simultanées
 - Temps de réponse conformes aux SLA sous charge
 
@@ -874,9 +1090,13 @@ Les principales fonctions du système sont organisées en modules :
 - Vérification : Validation d'ouverture des fichiers, tests utilisateurs
 
 **USAB-002 : Interface intuitive**
-- Navigation intuitive maximum 3 clics pour actions courantes
+- Navigation intuitive maximum **3 clics** pour actions courantes
 - Aide contextuelle disponible
 - Messages d'erreur clairs et exploitables
+
+**USAB-003 : Taux d'Erreurs (Nouveau)**
+- Le taux d'erreurs utilisateur (clics incorrects, annulation de saisie, etc.) sur les 3 actions principales (Prise de RDV, Clôture d'Intervention, Commande de Stock) ne doit pas dépasser **2%** après la phase de formation.
+- Vérification : Tests d'utilisabilité (UX testing) avec enregistrement des interactions.
 
 #### 3.3.8. Maintenabilité
 
@@ -884,14 +1104,14 @@ Les principales fonctions du système sont organisées en modules :
 - Toutes les synchronisations journalisées
 - Toutes les modifications de stock journalisées
 - Toutes les transactions critiques journalisées
-- Logs horodatés conservés minimum 1 an
+- Logs horodatés conservés minimum **1 an**
 - Vérification : Présence de journaux, processus d'export pour audit
 
 **MAINT-002 : Code et documentation**
 - Code source documenté
 - Documentation technique à jour
 - Tests unitaires et d'intégration
-- Couverture de code > 80%
+- Couverture de code $\gt 80\%$
 
 ---
 
@@ -904,14 +1124,14 @@ Les principales fonctions du système sont organisées en modules :
 - Plan de reprise d'activité (PRA) documenté
 
 **DB-002 : Modèle de données**
-- Schéma normalisé (3NF minimum)
+- Schéma normalisé (**3NF minimum**)
 - Intégrité référentielle respectée
 - Indexation appropriée pour performance
 - Migration de schéma gérée par outils de versioning (ex: Liquibase, Flyway)
 
 **DB-003 : Archivage**
-- Archivage des données anciennes (> 2 ans)
-- Conservation des données factures/paiements selon obligations légales (10 ans)
+- Archivage des données anciennes ($\gt 2$ ans)
+- Conservation des données factures/paiements selon obligations légales (**10 ans**)
 
 ---
 
@@ -928,7 +1148,7 @@ Les principales fonctions du système sont organisées en modules :
 - Conformité aux obligations légales de facturation française
 - Numérotation séquentielle des factures
 - Mentions légales obligatoires
-- Conservation 10 ans
+- Conservation **10 ans**
 
 **LEGAL-003 : Paiement**
 - Conformité PCI-DSS pour traitement des paiements
@@ -1308,81 +1528,6 @@ Facture "1" -- "0..*" Paiement
 Client "1" -- "0..*" AvisClient
 Intervention "1" -- "0..1" AvisClient
 @enduml
-```
-
-Le modèle est organisé en plusieurs packages principaux :
-
-### 4.1. Gestion des Utilisateurs et Rôles
-
-**Entités principales :**
-- `Utilisateur` (classe abstraite) : Entité de base pour tous les utilisateurs
-  - `Client` : Clients ayant des vélos à réparer
-  - `Employe` (classe abstraite) : Employés de l'entreprise
-    - `Technicien` : Techniciens effectuant les réparations
-      - `Mecanicien` : Mécaniciens qualifiés
-      - `Apprenti` : Apprentis en formation
-    - `ResponsableAtelier` : Responsables de la planification
-    - `ResponsableStock` : Responsables de la gestion des stocks
-    - `Directeur` : Direction des ateliers
-    - `AdministrateurIT` : Administrateurs système
-
-- `Role` : Rôles et permissions
-- `UserRole` : Association utilisateur-rôle avec date d'attribution
-
-### 4.2. Gestion des Rendez-vous et Interventions
-
-**Entités principales :**
-- `RendezVous` : Réservation d'un créneau pour une réparation
-- `Intervention` : Réparation effectuée (liée à un rendez-vous)
-- `AffectationTechnicien` : Affectation d'un technicien à une intervention
-- `Tournee` : Organisation des interventions à domicile
-
-### 4.3. Équipements et Référentiels Métier
-
-**Entités principales :**
-- `EquipementReparable` (classe abstraite)
-  - `Velo` : Vélos des clients
-- `TypeIntervention` : Types de réparations (révision, crevaison, etc.)
-- `Competence` : Compétences techniques requises
-- `TechnicienCompetence` : Compétences d'un technicien avec niveau
-- `Adresse` : Adresses (clients, ateliers, fournisseurs)
-
-### 4.4. Gestion Commerciale
-
-**Entités principales :**
-- `Devis` : Devis proposés aux clients
-- `Facture` : Factures émises après intervention
-- `Paiement` : Paiements effectués (en ligne, TPE, etc.)
-
-### 4.5. Gestion des Stocks et Fournisseurs
-
-**Entités principales :**
-- `Atelier` : Ateliers de réparation
-- `Vehicule` : Véhicules des techniciens mobiles
-- `Stock` : Stocks de pièces (atelier ou véhicule)
-- `Piece` : Pièces détachées
-- `LigneStock` : Quantités disponibles par stock et pièce
-- `PieceUtilisee` : Pièces utilisées lors d'une intervention
-- `Commande` : Commandes fournisseurs
-- `LigneCommande` : Lignes de commande
-- `Fournisseur` : Fournisseurs de pièces
-- `CatalogueFournisseur` : Catalogue de pièces par fournisseur
-
-### 4.6. Marketing et Fidélisation
-
-**Entités principales :**
-- `AvisClient` : Avis et notes laissés par les clients
-- `CampagneMarketing` : Campagnes marketing
-- `ProgrammeFidelite` : Programme de fidélité
-
-### 4.7. Système et Notifications
-
-**Entités principales :**
-- `Notification` : Notifications envoyées aux utilisateurs
-- `Rapport` : Rapports générés
-- `Log` : Journalisation des opérations
-
----
 
 ## 5. Annexes
 
@@ -1397,6 +1542,8 @@ Le modèle est organisé en plusieurs packages principaux :
 - **ETA** : Temps d'arrivée estimé du technicien
 - **Mode hors-ligne** : Fonctionnement de l'application sans connexion internet
 
+---
+
 ### 5.2. Références aux Documents Sources
 
 - `besoinsfonctionnels.md` : Liste détaillée des 25 besoins fonctionnels
@@ -1404,6 +1551,8 @@ Le modèle est organisé en plusieurs packages principaux :
 - `modeldedonnees.puml` : Diagramme UML complet du modèle de données
 - `interviews.md` : Entretiens utilisateurs
 - `report_interview.md` : Synthèse des entretiens
+
+---
 
 ### 5.3. Matrice de Traçabilité
 
@@ -1417,6 +1566,9 @@ Le modèle est organisé en plusieurs packages principaux :
 | FR20-FR23 | Devis, Facture, Paiement | SEC-002 (PCI-DSS), LEGAL-002 |
 | FR24 | Rapport | USAB-001 |
 | FR25 | AvisClient, CampagneMarketing | SEC-003 (RGPD) |
+| **FR26-FR28** | **Employe, Role, Atelier, Vehicule** | **SEC-004, MAINT-001** |
+
+---
 
 ### 5.4. Plan de Tests (Synthèse)
 
@@ -1426,9 +1578,28 @@ Les tests devront couvrir :
 - **Tests de performance** : Validation des exigences PERF-001, PERF-002, PERF-003
 - **Tests de sécurité** : Pentest, audit conformité PCI-DSS et RGPD
 - **Tests de charge** : 300 utilisateurs simultanés (SCAL-001)
-- **Tests hors-ligne** : Validation ACCESS-001 (45-60 min)
+- **Tests hors-ligne** : Validation ACCESS-001 (**60 min**)
 - **Tests d'acceptation** : Validation par utilisateurs finaux de chaque FR
 
 ---
 
-**Fin du Document de Spécifications**
+### 5.5. Dictionnaire de Données (Tabulaire)
+
+| Entité | Attribut | Type de Données (SQL) | Contraintes | Règles de Validation |
+|:---|:---|:---|:---|:---|
+| **RendezVous** | `dateHeure` | DATETIME | NON NULL | Date et heure futures uniquement. |
+| | `statut` | VARCHAR(50) | NON NULL, Valeurs Enum | Doit être dans la liste des statuts valides (ex: Pris, Annulé, Terminé, Reporté). |
+| | `commentaire` | TEXT | NULLABLE | Taille maximale 500 caractères. |
+| | `etaEstimee` | DATETIME | NULLABLE | Postérieure à `dateHeure` du RDV précédent dans la tournée. |
+| **Intervention** | `dureeReelle` | FLOAT | NON NULL | Valeur $\ge 0$ (en heures ou minutes). |
+| | `dateRealisation` | DATETIME | NON NULL | Date $\le$ date courante. |
+| | `priorite` | INTEGER | NON NULL | Valeur entre 1 (Faible) et 5 (Urgence). |
+| | `kilometrage` | INTEGER | NON NULL | Valeur $\ge 0$. |
+| **Piece** | `reference` | VARCHAR(50) | UNIQUE, NON NULL | Format alphanumérique standardisé (ex: REF-XXX-YYYY). |
+| | `seuilCritique` | INTEGER | NON NULL | Valeur $\ge 0$. |
+| | `prixUnitaire` | FLOAT | NON NULL | Valeur $\gt 0$. |
+| | `poidsPiece` | FLOAT | NULLABLE | Valeur $\ge 0$ (pour le calcul des frais de port). |
+| **LigneStock** | `quantiteDisponible` | INTEGER | NON NULL | Valeur $\ge 0$. |
+| | `quantiteReservee` | INTEGER | NON NULL | Valeur $\ge 0$. |
+| | `emplacementPrecis` | VARCHAR(100) | NULLABLE | Format standardisé (ex: RANGÉE-ÉTAGÈRE-BOÎTE). |
+| | `id_Piece` | INTEGER | FOREIGN KEY | Doit pointer vers une `Piece` existante. |
